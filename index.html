@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle Fácil</title>
+    <!-- Favicon -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💰</text></svg>">
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                </svg>
+                <h1>Faça Gestão de seus gastos!</h1>
+            </div>
+            <button id="themeToggle" class="btn-icon" aria-label="Alternar tema">
+                <span class="icon-moon">🌙</span>
+                <span class="icon-sun">☀️</span>
+            </button>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section class="dashboard">
+            <div class="card card-balance">
+                <h3>Saldo Atual</h3>
+                <p id="totalBalance" class="amount">R$ 0,00</p>
+            </div>
+            <div class="card card-income">
+                <h3>Receitas <span class="badge">Mês atual</span></h3>
+                <p id="totalIncome" class="amount success">R$ 0,00</p>
+            </div>
+            <div class="card card-expense">
+                <h3>Despesas <span class="badge">Mês atual</span></h3>
+                <p id="totalExpense" class="amount danger">R$ 0,00</p>
+            </div>
+            <div class="card card-info">
+                <h3>Transações <span class="badge">Mês atual</span></h3>
+                <p id="totalTransactions" class="amount neutral">0</p>
+            </div>
+            <div class="card card-info">
+                <h3>Maior Gasto <span class="badge">Mês atual</span></h3>
+                <p id="topCategory" class="amount text-small">-</p>
+            </div>
+        </section>
+
+        <!-- PROGRESS BAR (Monthly Limit) -->
+        <section class="limit-progress-section">
+            <div class="progress-header">
+                <h3>Limite Mensal de Gastos</h3>
+                <span id="limitText">R$ 0,00 / R$ 0,00 (0%)</span>
+            </div>
+            <div class="progress-bar-container">
+                <div id="limitProgressBar" class="progress-bar"></div>
+            </div>
+        </section>
+
+        <!-- MAIN CONTENT GRID -->
+        <main class="main-grid">
+
+            <!-- LEFT COLUMN: Forms -->
+            <aside class="sidebar">
+                <!-- Limit Form -->
+                <div class="card form-card">
+                    <h2>Definir Limite Mensal</h2>
+                    <form id="limitForm">
+                        <div class="form-group">
+                            <label for="limitAmount">Valor do Limite (R$)</label>
+                            <input type="number" id="limitAmount" step="0.01" min="0.01" placeholder="Ex: 2000">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Salvar Limite</button>
+                    </form>
+                </div>
+
+                <!-- Transaction Form -->
+                <div class="card form-card">
+                    <h2>Nova Transação</h2>
+                    <form id="transactionForm">
+                        <div class="form-group">
+                            <label for="desc">Descrição</label>
+                            <input type="text" id="desc" required placeholder="Ex: Conta de Luz">
+                        </div>
+                        <div class="form-group">
+                            <label for="amount">Valor (R$)</label>
+                            <input type="number" id="amount" step="0.01" min="0.01" required placeholder="Ex: 150.50">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="type">Tipo</label>
+                                <select id="type" required>
+                                    <option value="despesa">Despesa</option>
+                                    <option value="receita">Receita</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="date">Data</label>
+                                <input type="date" id="date" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Categoria</label>
+                            <select id="category" required>
+                                <option value="Alimentação">Alimentação</option>
+                                <option value="Transporte">Transporte</option>
+                                <option value="Moradia">Moradia</option>
+                                <option value="Lazer">Lazer</option>
+                                <option value="Saúde">Saúde</option>
+                                <option value="Educação">Educação</option>
+                                <option value="Trabalho">Trabalho</option>
+                                <option value="Outros">Outros</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Adicionar Transação</button>
+                    </form>
+                </div>
+            </aside>
+
+            <!-- RIGHT COLUMN: Filters, List & Chart -->
+            <section class="content-area">
+
+                <!-- Filters -->
+                <div class="card filter-card">
+                    <div class="filter-group">
+                        <input type="text" id="searchDesc" placeholder="Buscar por descrição...">
+                    </div>
+                    <div class="filter-group">
+                        <select id="filterMonth">
+                            <!-- Populated via JS -->
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <select id="filterType">
+                            <option value="todos">Todos os tipos</option>
+                            <option value="receita">Receitas</option>
+                            <option value="despesa">Despesas</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <select id="filterCategory">
+                            <option value="todas">Todas Categorias</option>
+                            <option value="Alimentação">Alimentação</option>
+                            <option value="Transporte">Transporte</option>
+                            <option value="Moradia">Moradia</option>
+                            <option value="Lazer">Lazer</option>
+                            <option value="Saúde">Saúde</option>
+                            <option value="Educação">Educação</option>
+                            <option value="Trabalho">Trabalho</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Chart (CSS Bars) -->
+                <div class="card chart-card">
+                    <h2>Despesas por Categoria</h2>
+                    <div id="chartContainer" class="chart-container">
+                        <!-- Bars populated via JS -->
+                    </div>
+                    <div id="chartEmptyState" class="empty-state hidden">
+                        <p>Nenhuma despesa para exibir no gráfico neste mês.</p>
+                    </div>
+                </div>
+
+                <!-- Transaction List -->
+                <div class="card list-card">
+                    <div class="list-header">
+                        <h2>Lista de Transações</h2>
+                        <span id="listCount">0 transações</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="transaction-table">
+                            <thead>
+                                <tr>
+                                    <th>Descrição</th>
+                                    <th>Categoria</th>
+                                    <th>Data</th>
+                                    <th>Valor</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionList">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="listEmptyState" class="empty-state hidden">
+                        <p>Nenhuma transação encontrada.</p>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+
+        <!-- FOOTER / EXTRA ACTIONS -->
+        <footer class="footer">
+            <button id="exportCsvBtn" class="btn btn-outline">Exportar para CSV</button>
+            <button id="clearDataBtn" class="btn btn-danger">Limpar Todos os Dados</button>
+        </footer>
+    </div>
+
+    <!-- JS -->
+    <script src="script.js"></script>
+</body>
+
+</html>
